@@ -1,0 +1,482 @@
+[
+  {
+    "id": "overview",
+    "title": "Overview",
+    "cards": [
+      {
+        "type": "entities",
+        "title": "Live state",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "inverter:status",
+            "name": "Inverter status (code)"
+          },
+          {
+            "entity": "inverter:operating_status_general",
+            "name": "Operating state (code)"
+          },
+          {
+            "entity": "inverter:grid_relay_status",
+            "name": "Grid relay (code)"
+          },
+          {
+            "entity": "inverter:battery_status_operating_mode",
+            "name": "Battery mode (code)"
+          },
+          {
+            "entity": "inverter:pv_power",
+            "name": "Solar power"
+          },
+          {
+            "entity": "inverter:battery_soc_total",
+            "name": "Battery SOC (total)"
+          },
+          {
+            "entity": "inverter:battery_temp_a",
+            "name": "Battery temperature"
+          },
+          {
+            "entity": "inverter:temp_a",
+            "name": "Inverter temperature"
+          }
+        ]
+      },
+      {
+        "type": "history-graph",
+        "title": "Operating state changes – last 7 days",
+        "hours_to_show": 168,
+        "entities": [
+          {
+            "entity": "inverter:status",
+            "name": "Inverter"
+          },
+          {
+            "entity": "inverter:grid_relay_status",
+            "name": "Grid relay"
+          },
+          {
+            "entity": "inverter:operating_status_general",
+            "name": "Operating status"
+          },
+          {
+            "entity": "inverter:battery_status_operating_mode",
+            "name": "Battery mode"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "battery",
+    "title": "Battery",
+    "cards": [
+      {
+        "type": "statistics-graph",
+        "title": "Battery state of charge – 90 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "mean"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:battery_soc_total",
+            "name": "SOC (total)"
+          },
+          {
+            "entity": "inverter:battery_soc_a",
+            "name": "SOC (A)"
+          }
+        ]
+      },
+      {
+        "type": "entities",
+        "title": "Battery electrical values – now",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "inverter:battery_voltage_a",
+            "name": "Battery voltage A"
+          },
+          {
+            "entity": "inverter:battery_current_a",
+            "name": "Battery current A"
+          },
+          {
+            "entity": "inverter:battery_soc_a",
+            "name": "Battery SOC A"
+          },
+          {
+            "entity": "inverter:battery_power_charge_a",
+            "name": "Charging power A"
+          },
+          {
+            "entity": "inverter:battery_power_charge_total",
+            "name": "Charging power total"
+          },
+          {
+            "entity": "inverter:battery_power_discharge_a",
+            "name": "Discharging power A"
+          },
+          {
+            "entity": "inverter:battery_power_discharge_total",
+            "name": "Discharging power total"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "Battery voltage A – 90 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "mean",
+          "min",
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:battery_voltage_a",
+            "name": "Battery voltage A"
+          }
+        ]
+      },
+      {
+        "type": "history-graph",
+        "title": "Battery charge/discharge – last 48 hours",
+        "hours_to_show": 48,
+        "entities": [
+          {
+            "entity": "inverter:battery_power_charge_total",
+            "name": "Charging total"
+          },
+          {
+            "entity": "inverter:battery_power_charge_a",
+            "name": "Charging A"
+          },
+          {
+            "entity": "inverter:battery_power_discharge_total",
+            "name": "Discharging total"
+          },
+          {
+            "entity": "inverter:battery_power_discharge_a",
+            "name": "Discharging A"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pv",
+    "title": "PV Inputs",
+    "cards": [
+      {
+        "type": "entities",
+        "title": "Individual input readings – now",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "inverter:pv_power_a",
+            "name": "PV A power"
+          },
+          {
+            "entity": "inverter:pv_power_b",
+            "name": "PV B power"
+          },
+          {
+            "entity": "inverter:pv_voltage_a",
+            "name": "PV A voltage"
+          },
+          {
+            "entity": "inverter:pv_voltage_b",
+            "name": "PV B voltage"
+          },
+          {
+            "entity": "inverter:pv_current_a",
+            "name": "PV A current"
+          },
+          {
+            "entity": "inverter:pv_current_b",
+            "name": "PV B current"
+          },
+          {
+            "entity": "inverter:pv_total_power_a",
+            "name": "PV A lifetime energy"
+          },
+          {
+            "entity": "inverter:pv_total_power_b",
+            "name": "PV B lifetime energy"
+          }
+        ]
+      },
+      {
+        "type": "history-graph",
+        "title": "PV power by input – last 48 hours",
+        "hours_to_show": 48,
+        "entities": [
+          {
+            "entity": "inverter:pv_power_a",
+            "name": "PV A"
+          },
+          {
+            "entity": "inverter:pv_power_b",
+            "name": "PV B"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "PV input voltage – 90 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:pv_voltage_a",
+            "name": "PV A maximum"
+          },
+          {
+            "entity": "inverter:pv_voltage_b",
+            "name": "PV B maximum"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "PV input peak power – 90 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:pv_power_a",
+            "name": "PV A peak"
+          },
+          {
+            "entity": "inverter:pv_power_b",
+            "name": "PV B peak"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grid",
+    "title": "Grid",
+    "cards": [
+      {
+        "type": "entities",
+        "title": "Grid – now",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "grid:metering_voltage_l1",
+            "name": "Voltage L1"
+          },
+          {
+            "entity": "grid:metering_voltage_l2",
+            "name": "Voltage L2"
+          },
+          {
+            "entity": "grid:metering_voltage_l3",
+            "name": "Voltage L3"
+          },
+          {
+            "entity": "grid:metering_frequency",
+            "name": "Frequency"
+          },
+          {
+            "entity": "grid:metering_current_l1",
+            "name": "Current L1"
+          },
+          {
+            "entity": "grid:metering_current_l2",
+            "name": "Current L2"
+          },
+          {
+            "entity": "grid:metering_current_l3",
+            "name": "Current L3"
+          },
+          {
+            "entity": "grid:metering_power_absorbed",
+            "name": "Grid import power"
+          },
+          {
+            "entity": "grid:metering_power_supplied",
+            "name": "Grid export power"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "Grid voltage – daily averages (90 days)",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "mean"
+        ],
+        "entities": [
+          {
+            "entity": "grid:metering_voltage_l1",
+            "name": "Grid voltage L1"
+          },
+          {
+            "entity": "grid:metering_voltage_l2",
+            "name": "Grid voltage L2"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "Grid voltage extremes – last 14 days",
+        "chart_type": "line",
+        "period": "hour",
+        "days_to_show": 14,
+        "stat_types": [
+          "min",
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "grid:metering_voltage_l1",
+            "name": "Voltage L1"
+          },
+          {
+            "entity": "grid:metering_voltage_l2",
+            "name": "Voltage L2"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "Grid frequency – 90 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 90,
+        "stat_types": [
+          "mean"
+        ],
+        "entities": [
+          {
+            "entity": "grid:metering_frequency",
+            "name": "Frequency"
+          }
+        ]
+      },
+      {
+        "type": "entities",
+        "title": "Grid active power by phase – now",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "grid:metering_active_power_draw_l1",
+            "name": "Import L1"
+          },
+          {
+            "entity": "grid:metering_active_power_draw_l2",
+            "name": "Import L2"
+          },
+          {
+            "entity": "grid:metering_active_power_draw_l3",
+            "name": "Import L3"
+          },
+          {
+            "entity": "grid:metering_active_power_feed_l1",
+            "name": "Export L1"
+          },
+          {
+            "entity": "grid:metering_active_power_feed_l2",
+            "name": "Export L2"
+          },
+          {
+            "entity": "grid:metering_active_power_feed_l3",
+            "name": "Export L3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "performance",
+    "title": "Performance",
+    "cards": [
+      {
+        "type": "statistics-graph",
+        "title": "Solar, household and grid peak power – 365 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 365,
+        "stat_types": [
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:pv_power",
+            "name": "Solar maximum"
+          },
+          {
+            "entity": "house_power",
+            "name": "Household maximum"
+          },
+          {
+            "entity": "grid:metering_power_absorbed",
+            "name": "Grid import maximum"
+          }
+        ]
+      },
+      {
+        "type": "statistics-graph",
+        "title": "Battery charge/discharge peak power – 365 days",
+        "chart_type": "line",
+        "period": "day",
+        "days_to_show": 365,
+        "stat_types": [
+          "max"
+        ],
+        "entities": [
+          {
+            "entity": "inverter:battery_power_charge_total",
+            "name": "Charging maximum"
+          },
+          {
+            "entity": "inverter:battery_power_discharge_total",
+            "name": "Discharging maximum"
+          }
+        ]
+      },
+      {
+        "type": "entities",
+        "title": "Additional inverter diagnostics",
+        "show_header_toggle": false,
+        "entities": [
+          {
+            "entity": "inverter:insulation_residual_current",
+            "name": "Insulation residual current"
+          },
+          {
+            "entity": "inverter:inverter_power_limit",
+            "name": "Inverter power limit"
+          },
+          {
+            "entity": "plant:active_power_limitation",
+            "name": "Plant active power limitation"
+          },
+          {
+            "entity": "plant:status",
+            "name": "Plant status"
+          }
+        ]
+      }
+    ]
+  }
+]

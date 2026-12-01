@@ -1,0 +1,53 @@
+name: Validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compile Python
+        run: python -m compileall -q custom_components tests
+      - name: Test date ranges, missing data, DST and discovery
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Validate frontend syntax
+        run: node --input-type=module --check < custom_components/sma_energy_details/www/panel.js
+      - name: Validate metadata and versioned notes
+        run: |
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          root=Path('custom_components/sma_energy_details')
+          m=json.loads((root/'manifest.json').read_text())
+          h=json.loads(Path('hacs.json').read_text())
+          v=m['version']
+          assert re.fullmatch(r'\d+\.\d+\.\d+',v)
+          assert m['domain']=='sma_energy_details'
+          assert h['hide_default_branch'] is True
+          assert Path(f'RELEASE_NOTES_{v}.md').exists()
+          assert (root/'brand/icon.png').exists()
+          for p in ('dashboard.json','strings.json','translations/en.json'):
+              json.loads((root/p).read_text())
+          PY
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: HACS validation
+        uses: hacs/action@main
+        with:
+          category: integration
+          ignore: topics
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Home Assistant validation
+        uses: home-assistant/actions/hassfest@master

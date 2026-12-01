@@ -1,0 +1,21 @@
+{
+  "domain": "sma_energy_details",
+  "name": "SMA Energy Details",
+  "codeowners": [
+    "@girtsn"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "panel_custom",
+    "recorder"
+  ],
+  "documentation": "https://github.com/girtsn/ha-sma-energy-details",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/girtsn/ha-sma-energy-details/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,56 @@
+{
+  "title": "SMA Energy Details",
+  "config": {
+    "step": {
+      "user": {
+        "title": "SMA Energy Details",
+        "description": "Review discovered sensors. Choose cumulative PV and battery counters with the longest consistent history. Disable GreenMeter if those three sources are not available.",
+        "data": {
+          "enable_greenmeter": "Enable GreenMeter tab",
+          "inverter_anchor": "Inverter PV power sensor (ends in _pv_power)",
+          "plant_anchor": "Plant PV power sensor (optional, ends in _pv_power)",
+          "grid_anchor": "Home Manager L1 voltage sensor (optional, ends in _metering_voltage_l1)",
+          "house_power": "Household power (optional)",
+          "house_energy": "Cumulative household energy (optional cross-check)",
+          "energy_pv": "Cumulative PV generation",
+          "energy_charge": "Cumulative battery charge energy",
+          "energy_discharge": "Cumulative battery discharge energy"
+        }
+      }
+    },
+    "error": {
+      "invalid_anchor": "Choose a sensor with the indicated suffix.",
+      "required_energy": "Required when GreenMeter is enabled.",
+      "invalid_energy": "Select a cumulative energy sensor in Wh, kWh or MWh with a total state class.",
+      "distinct_sources": "Choose three distinct energy sensors."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one SMA Energy Details instance is supported."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SMA Energy Details",
+        "description": "Adjust sensor mappings or enable GreenMeter. Existing SMA sensors are unchanged.",
+        "data": {
+          "enable_greenmeter": "Enable GreenMeter tab",
+          "inverter_anchor": "Inverter PV power sensor (ends in _pv_power)",
+          "plant_anchor": "Plant PV power sensor (optional, ends in _pv_power)",
+          "grid_anchor": "Home Manager L1 voltage sensor (optional, ends in _metering_voltage_l1)",
+          "house_power": "Household power (optional)",
+          "house_energy": "Cumulative household energy (optional cross-check)",
+          "energy_pv": "Cumulative PV generation",
+          "energy_charge": "Cumulative battery charge energy",
+          "energy_discharge": "Cumulative battery discharge energy"
+        }
+      }
+    },
+    "error": {
+      "invalid_anchor": "Choose a sensor with the indicated suffix.",
+      "required_energy": "Required when GreenMeter is enabled.",
+      "invalid_energy": "Select a cumulative energy sensor in Wh, kWh or MWh with a total state class.",
+      "distinct_sources": "Choose three distinct energy sensors."
+    }
+  }
+}
