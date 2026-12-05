@@ -43,6 +43,7 @@ class SMAEnergyDetails extends HTMLElement {
   }
   async _render(){
     const epoch=++this._epoch;this._cards=[];this.main.replaceChildren();
+    this.main.append(this._exportControl());
     if(this._active==="greenmeter"){this._meter();return;}
     const tab=this._model.tabs.find(t=>t.id===this._active);
     const grid=el("div",undefined,"grid");this.main.append(grid);
@@ -68,6 +69,40 @@ class SMAEnergyDetails extends HTMLElement {
       if(entry.missing.length)wrapper.append(el("p","Not mapped: "+entry.missing.join(", "),"muted"));
     }
   }
+  _exportControl(){
+    const box=el("section",undefined,"card");box.style.marginBottom="12px";
+    box.append(el("h2","Diagnostic JSON export"));
+    const today=this._today(),d=new Date(today+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-6);
+    this._exportDates??={start_date:d.toISOString().slice(0,10),end_date:today};
+    const dates=el("div",undefined,"dates");for(const [key,title] of [["start_date","First day"],["end_date","Last day (inclusive)"]]){
+      const label=el("label",title),input=el("input");input.type="date";input.max=today;input.value=this._exportDates[key];
+      input.onchange=()=>{this._exportDates[key]=input.value;};input.disabled=!!this._exportBusy;input.dataset.exportDate="";label.append(input);dates.append(label);
+    }
+    const button=el("button",this._exportBusy?"Preparing JSON export…":"Download JSON","action");button.type="button";button.disabled=!!this._exportBusy;button.dataset.exportButton="";
+    button.onclick=()=>this._downloadJson();const status=el("p",this._exportMessage||"","muted");status.dataset.exportStatus="";status.setAttribute("role","status");
+    box.append(dates,button,status,el("small","Export dates apply to all diagnostic tabs, not the native chart windows or GreenMeter reading dates."));return box;
+  }
+  _exportStatus(message,busy){
+    this._exportBusy=busy;this._exportMessage=message;
+    for(const node of this.shadowRoot.querySelectorAll("[data-export-date],[data-export-button]"))node.disabled=busy;
+    for(const node of this.shadowRoot.querySelectorAll("[data-export-button]"))node.textContent=busy?"Preparing JSON export…":"Download JSON";
+    for(const node of this.shadowRoot.querySelectorAll("[data-export-status]"))node.textContent=message;
+  }
+  async _downloadJson(){
+    if(this._exportBusy)return;
+    const dates={...this._exportDates};this._exportStatus("Preparing JSON export…",true);
+    try{
+      const data=await this._hass.callWS({type:"sma_energy_details/export",...dates});
+      const ids=data.categorical_ids||[];delete data.categorical_ids;data.events={};
+      if(ids.length){try{data.events=await this._hass.callWS({type:"history/history_during_period",start_time:data.period.start,end_time:data.period.observed_end_exclusive,entity_ids:ids,include_start_time_state:true,significant_changes_only:true,minimal_response:true,no_attributes:true});data.coverage.raw_history_status="fulfilled";}catch(e){data.coverage.raw_history_status="rejected";}}
+      else data.coverage.raw_history_status="not_requested";
+      if(this._lastGreenMeter)data.greenmeter_separate_calculation=this._lastGreenMeter;
+      const filename="sma-energy-details_"+dates.start_date+"_to_"+dates.end_date+".json";
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);
+      try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      this._exportStatus("Download started: "+filename,false);
+    }catch(e){this._exportStatus("Export failed: "+String(e?.message||e),false);}
+  }
   _today(){
     const parts=new Intl.DateTimeFormat("en-CA",{timeZone:this._model.timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const get=t=>parts.find(p=>p.type===t).value;return get("year")+"-"+get("month")+"-"+get("day");
@@ -92,6 +127,7 @@ class SMAEnergyDetails extends HTMLElement {
       out.replaceChildren(el("p","Reading long-term statistics…","muted"));btn.disabled=true;Object.values(inputs).forEach(i=>i.disabled=true);
       try{
         const r=await this._hass.callWS({type:"sma_energy_details/calculate",...payload});
+        this._lastGreenMeter={...r,calculated_at:new Date().toISOString(),note:"Separate physical reading dates; not the diagnostic export period."};
         out.replaceChildren(el("div","Estimated external meter net production","muted"),el("div",fmt(r.net)+" kWh","total"));
         const table=el("table");const add=(name,value)=>{const tr=el("tr");tr.append(el("td",name),el("td",value));table.append(tr);};
         add("PV generation",fmt(r.pv)+" kWh");add("Battery charging","−"+fmt(r.charge)+" kWh");add("Battery discharging","+"+fmt(r.discharge)+" kWh");

@@ -6,7 +6,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers import config_validation as cv
 from .const import DOMAIN, PANEL_PATH, ASSET_PATH
 from .discovery import settings
-from .api import ws_dashboard, ws_calculate
+from .api import ws_dashboard, ws_calculate, ws_export
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text())["version"]
@@ -18,6 +18,7 @@ async def async_setup(hass, config):
     ])
     websocket_api.async_register_command(hass,ws_dashboard)
     websocket_api.async_register_command(hass,ws_calculate)
+    websocket_api.async_register_command(hass,ws_export)
     return True
 
 async def async_setup_entry(hass, entry):

@@ -50,3 +50,15 @@ def net_energy(pv, charge, discharge):
 
 def household_balance(household, grid_import, grid_export):
     return household - grid_import + grid_export
+
+def export_date_range(start, end_inclusive, zone, now):
+    """Civil calendar dates, including the last day; cap observed time at now."""
+    first, last = date.fromisoformat(start), date.fromisoformat(end_inclusive)
+    if first > last or last > now.astimezone(zone).date() or (last-first).days > 1098:
+        raise ValueError("Select an ascending date range of up to three years, no later than today.")
+    a = datetime.combine(first, time.min, zone)
+    b = datetime.combine(last + timedelta(days=1), time.min, zone)
+    observed = min(b, now.astimezone(zone))
+    if a >= observed:
+        raise ValueError("No elapsed time in the selected period.")
+    return a, b, observed

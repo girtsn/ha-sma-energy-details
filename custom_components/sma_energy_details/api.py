@@ -9,9 +9,10 @@ from homeassistant.core import Context
 from homeassistant.helpers import entity_registry as er
 from .const import DOMAIN
 from .discovery import mapped, ENERGY_FIELDS
-from .calculation import date_range, daily_total, net_energy, household_balance
+from .calculation import date_range, daily_total, net_energy, household_balance, export_date_range
 
 TABS = json.loads((Path(__file__).parent / "dashboard.json").read_text())
+VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text())["version"]
 
 def _settings(hass):
     return next(iter(hass.data.get(DOMAIN, {}).values()), None)
@@ -84,3 +85,75 @@ async def ws_calculate(hass, connection, msg):
         connection.send_error(msg["id"],"invalid_data",str(exc))
     except Exception as exc:
         connection.send_error(msg["id"],"recorder_error",f"Recorder statistics request failed: {str(exc)[:250]}")
+
+@websocket_api.websocket_command({
+    vol.Required("type"): f"{DOMAIN}/export",
+    vol.Required("start_date"): str,
+    vol.Required("end_date"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_export(hass, connection, msg):
+    """Export mapped diagnostics only; never poll or control the SMA device."""
+    config = _settings(hass)
+    if config is None:
+        connection.send_error(msg["id"], "not_ready", "Integration is not loaded")
+        return
+    try:
+        zone = ZoneInfo(hass.config.time_zone)
+        now = datetime.now(zone)
+        start, end, observed = export_date_range(msg["start_date"], msg["end_date"], zone, now)
+        days = (end.date()-start.date()).days
+        period = "hour" if days <= 31 else "day" if days <= 180 else "week" if days <= 550 else "month"
+        names = {}
+        for tab in TABS:
+            for card in tab["cards"]:
+                for item in card["entities"]:
+                    entity = mapped(config, item["entity"])
+                    if entity:
+                        names[entity] = item["name"]
+        if config.get("enable_greenmeter", True):
+            for key in ENERGY_FIELDS:
+                if entity := config.get(key):
+                    names.setdefault(entity, key)
+        entities, current, measurements, totals, categorical = [], {}, [], [], []
+        for entity, name in sorted(names.items()):
+            state = hass.states.get(entity)
+            if state is None:
+                continue
+            attrs = state.attributes
+            state_class = attrs.get("state_class")
+            entities.append({"entity_id": entity, "name": name, "unit": attrs.get("unit_of_measurement"), "state_class": state_class})
+            current[entity] = {"state": state.state, "last_updated": state.last_updated.isoformat()}
+            if state_class == "measurement":
+                measurements.append(entity)
+            elif state_class in ("total", "total_increasing"):
+                totals.append(entity)
+            else:
+                categorical.append(entity)
+        statistics, errors = {}, []
+        for ids, types in ((measurements, ["mean", "min", "max"]), (totals, ["change"])):
+            if not ids:
+                continue
+            try:
+                result = await hass.services.async_call("recorder", "get_statistics", {
+                    "statistic_ids": ids, "start_time": start.isoformat(),
+                    "end_time": observed.isoformat(), "period": period, "types": types,
+                }, blocking=True, return_response=True, context=Context(user_id=connection.user.id))
+                statistics.update(result["statistics"])
+            except Exception:
+                errors.append("Recorder statistics unavailable for " + ", ".join(ids))
+        connection.send_result(msg["id"], {
+            "schema_version": 1, "integration": DOMAIN,
+            "integration_version": VERSION,
+            "exported_at": now.isoformat(), "timezone": hass.config.time_zone,
+            "period": {"start": start.isoformat(), "end_exclusive": end.isoformat(), "observed_end_exclusive": observed.isoformat(), "resolution": period},
+            "entities": entities, "statistics": statistics, "current_state": current,
+            "categorical_ids": categorical if days <= 31 else [],
+            "coverage": {"statistic_rows": {entity: len(statistics.get(entity) or []) for entity in measurements + totals}, "errors": errors},
+            "limitations": ["Only mapped diagnostics and optional GreenMeter sources are included; not a native Energy dashboard export.",
+                            "Categorical raw history is subject to Recorder retention and restricted to 31-day selections.",
+                            "Current state is separate from historical statistics. Missing data is not filled."],
+        })
+    except ValueError as exc:
+        connection.send_error(msg["id"], "invalid_dates", str(exc))
