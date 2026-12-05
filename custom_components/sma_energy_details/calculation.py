@@ -3,10 +3,13 @@ from datetime import date, datetime, time, timedelta
 from math import isfinite
 
 def date_range(start, end, zone, today):
+    """Inclusive civil dates, converted to complete local-day Recorder bounds."""
     first, last = date.fromisoformat(start), date.fromisoformat(end)
-    if first >= last or last > today or (last-first).days > 3660:
-        raise ValueError("Select two different dates in ascending order, no later than today (maximum ten years).")
-    return datetime.combine(first, time.min, zone), datetime.combine(last, time.min, zone)
+    if first > last or (last-first).days >= 3660:
+        raise ValueError("Select dates in ascending order (maximum 3660 days).")
+    if last >= today:
+        raise ValueError("Select completed days only: the last day must be yesterday or earlier.")
+    return datetime.combine(first, time.min, zone), datetime.combine(last + timedelta(days=1), time.min, zone)
 
 def _timestamp(value):
     if isinstance(value, (int, float)):

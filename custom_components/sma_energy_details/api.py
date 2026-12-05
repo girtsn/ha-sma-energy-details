@@ -72,6 +72,7 @@ async def ws_calculate(hass, connection, msg):
         net = net_energy(v["energy_pv"],v["energy_charge"],v["energy_discharge"])
         output = {"net":net,"pv":v["energy_pv"],"charge":v["energy_charge"],"discharge":v["energy_discharge"],
                   "days":(last.date()-first.date()).days,"start":first.isoformat(),"end":last.isoformat(),
+                  "start_date":msg["start_date"],"end_date_inclusive":msg["end_date"],"end_exclusive":last.isoformat(),
                   "sources":sources,"cross":None,"cross_warning":None}
         if extra:
             try:

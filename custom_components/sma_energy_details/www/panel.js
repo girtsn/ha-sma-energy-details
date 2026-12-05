@@ -109,30 +109,33 @@ class SMAEnergyDetails extends HTMLElement {
   }
   _meter(){
     const box=el("section",undefined,"card meter");box.append(el("h2","GreenMeter reference"));
-    const dates=el("div",undefined,"dates");const endDefault=this._today();
-    const d=new Date(endDefault+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-30);
+    const dates=el("div",undefined,"dates");
+    const d=new Date(this._today()+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-1);
+    const endDefault=d.toISOString().slice(0,10);
+    d.setUTCDate(d.getUTCDate()-29);
     const startDefault=d.toISOString().slice(0,10);
     const inputs={};
-    for(const [key,title,def] of [["start_date","Start date",startDefault],["end_date","End date",endDefault]]){
+    for(const [key,title,def] of [["start_date","First day",startDefault],["end_date","Last day (inclusive)",endDefault]]){
       const l=el("label",title),input=el("input");input.type="date";input.max=endDefault;input.value=this._dates?.[key]||def;
       inputs[key]=input;l.append(input);dates.append(l);
     }
-    box.append(dates,el("p","Both dates are local midnight in "+this._model.timezone+". The end date is exclusive. Compare with the difference of the two physical net indexes.","muted"));
+    box.append(dates,el("p","Both selected dates are included, as in the Home Assistant Energy dashboard ("+this._model.timezone+"). For meter verification, select the previous reading date through the day before the current reading. Completed days only (through yesterday).","muted"));
     const btn=el("button","Calculate","action");btn.type="button";box.append(btn);
     const out=el("div");box.append(out);out.setAttribute("aria-live","polite");this.main.append(box);
     const invalidate=()=>{this._dates={start_date:inputs.start_date.value,end_date:inputs.end_date.value};out.replaceChildren();};
     for(const input of Object.values(inputs))input.addEventListener("change",invalidate);
     btn.onclick=async()=>{
       const payload={start_date:inputs.start_date.value,end_date:inputs.end_date.value};this._dates=payload;
+      if(!payload.start_date||!payload.end_date||payload.start_date>payload.end_date||payload.end_date>endDefault){out.replaceChildren(el("p","Select a valid inclusive range ending yesterday or earlier.","error"));return;}
       out.replaceChildren(el("p","Reading long-term statistics…","muted"));btn.disabled=true;Object.values(inputs).forEach(i=>i.disabled=true);
       try{
         const r=await this._hass.callWS({type:"sma_energy_details/calculate",...payload});
-        this._lastGreenMeter={...r,calculated_at:new Date().toISOString(),note:"Separate physical reading dates; not the diagnostic export period."};
+        this._lastGreenMeter={...r,calculated_at:new Date().toISOString(),note:"Separate inclusive GreenMeter dates; not the diagnostic export period."};
         out.replaceChildren(el("div","Estimated external meter net production","muted"),el("div",fmt(r.net)+" kWh","total"));
         const table=el("table");const add=(name,value)=>{const tr=el("tr");tr.append(el("td",name),el("td",value));table.append(tr);};
         add("PV generation",fmt(r.pv)+" kWh");add("Battery charging","−"+fmt(r.charge)+" kWh");add("Battery discharging","+"+fmt(r.discharge)+" kWh");
         if(r.cross!==null){add("Household/grid cross-check",fmt(r.cross)+" kWh");add("Estimate minus cross-check",fmt(r.net-r.cross)+" kWh");}
-        out.append(table,el("p",r.days+" complete daily buckets per primary sensor. This is an estimate, not a certified meter reading; battery/conversion effects and unknown physical reading times may introduce differences.","muted"));
+        out.append(table,el("p",r.start_date+" through "+r.end_date_inclusive+" (inclusive) · "+r.days+" complete daily buckets per primary sensor. This is an estimate, not a certified meter reading; battery/conversion effects and unknown physical reading times may introduce differences.","muted"));
         if(r.cross_warning)out.append(el("p","Optional cross-check unavailable: "+r.cross_warning,"muted"));
         const details=el("details");details.append(el("summary","Calculation sources"));for(const [k,v] of Object.entries(r.sources))details.append(el("p",k+": "+v,"muted"));if(r.cross_sources)for(const [k,v] of Object.entries(r.cross_sources))details.append(el("p",k+": "+v,"muted"));out.append(details);
       }catch(e){out.replaceChildren(el("p",e.message||String(e),"error"));}

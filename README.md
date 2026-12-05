@@ -26,13 +26,13 @@ The first five tabs preserve 18 native diagnostic cards using entity-role mappin
 
 ## GreenMeter calculation
 
-Select dates corresponding to the two physical readings. Each means midnight in the Home Assistant configured time zone; the end date is exclusive, including on DST transition days. The result is:
+Since v0.1.2, both selected dates are **inclusive**, matching the Home Assistant Energy dashboard's calendar date range. Select the previous physical reading date through the day before the current physical reading date. For example, physical readings on 2 April and 5 May correspond to 2 April–4 May (33 days). Single-day ranges are supported. Recorder internally receives midnight at the start of the first day and midnight after the last day, in the HA time zone, including DST. Completed days only: yesterday is the latest selectable date; today's incomplete statistics are not presented as a full-day meter reference. Earlier releases used an exclusive end date; subtract one day from their old end selections to reproduce the same results. The result is:
 
 **PV generation + battery discharge − battery charge (kWh)**
 
 The integration queries `recorder.get_statistics` on demand, using normalized daily changes and requesting energy in kWh. It refuses to present a result if a requested daily bucket is missing, invalid, duplicated or negative. Daily buckets are not proof that every underlying hourly measurement exists; long-term statistics can still contain gaps or erroneous source data. It never silently fills missing days with zero or substitutes a different source. Optional independent-looking cross-check: household energy − grid import + grid export; these sources may share underlying SMA measurements, so agreement is not a calibration.
 
-Compare with (end EXP − end IMP) − (start EXP − start IMP) for the same physical meter. The estimate is appropriate for long-period verification of a hybrid installation; PV and battery energy measurement boundaries, losses, changes in stored energy and unknown physical reading times can cause differences. Do not use the calculation as a certified production meter or a replacement for required regulatory readings. Dates cannot be in the future or exceed ten years. Unavailable statistics, source-unit or state-class errors require source review in the HA integration options.
+Compare with (end EXP − end IMP) − (start EXP − start IMP) for the same physical meter. The estimate is appropriate for long-period verification of a hybrid installation; PV and battery energy measurement boundaries, losses, changes in stored energy and unknown physical reading times can cause differences. Do not use the calculation as a certified production meter or a replacement for required regulatory readings. Ranges must contain completed days only and cannot exceed 3660 days. Unavailable statistics, source-unit or state-class errors require source review in the HA integration options.
 
 ## Privacy and scope
 
